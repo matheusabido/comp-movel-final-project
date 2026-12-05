@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="br.ufmt.notas" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Notas</name>
+    <description>Notas rich text offline-first com compartilhamento entre amigos.</description>
+    <author email="dev@notas.local" href="https://ufmt.br">Projeto Final UFMT</author>
+    <content src="index.html" />
+
+    <!-- Navegação fica restrita ao app; links externos abrem no navegador do sistema -->
+    <allow-navigation href="https://localhost/*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="mailto:*" />
+    <allow-intent href="tel:*" />
+
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="BackgroundColor" value="0xfff7f5f0" />
+    <preference name="AndroidWindowSplashScreenBackground" value="#F7F5F0" />
+    <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/icon/splash.png" />
+    <preference name="StatusBarOverlaysWebView" value="false" />
+    <preference name="android-minSdkVersion" value="26" />
+
+    <platform name="android">
+        <!-- Permite HTTP para o backend local de desenvolvimento (adb reverse / rede local) -->
+        <edit-config file="app/src/main/AndroidManifest.xml" mode="merge" target="/manifest/application">
+            <application android:usesCleartextTraffic="true" />
+        </edit-config>
+        <icon density="mdpi" src="res/icon/icon-48.png" />
+        <icon density="hdpi" src="res/icon/icon-72.png" />
+        <icon density="xhdpi" src="res/icon/icon-96.png" />
+        <icon density="xxhdpi" src="res/icon/icon-144.png" />
+        <icon density="xxxhdpi" src="res/icon/icon-192.png" />
+    </platform>
+</widget>

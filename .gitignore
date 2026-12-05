@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+*.log
+.env
+
+# Gerados
+cordova/www/
+cordova/platforms/
+cordova/plugins/
+cordova/node_modules/
+src/fonts/
