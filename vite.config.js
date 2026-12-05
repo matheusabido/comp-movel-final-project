@@ -9,6 +9,8 @@ const BUILD_DIR = path.resolve(__dirname, './cordova/www');
 export default {
   plugins: [vue()],
   root: SRC_DIR,
+  // .env.production fica na raiz do projeto (não em src/)
+  envDir: __dirname,
   base: '',
   publicDir: PUBLIC_DIR,
   build: {

@@ -9,12 +9,14 @@
     "dev": "vite",
     "start": "vite",
     "build": "cross-env NODE_ENV=production vite build",
+    "build:local": "cross-env NODE_ENV=production vite build --mode development",
     "preview": "vite preview --strictPort",
     "postinstall": "cpy --flat ./node_modules/material-icons/iconfont/material-icons-round.woff2 ./src/fonts/",
     "backend:up": "docker compose up -d --build",
     "backend:down": "docker compose down",
     "android:build": "npm run build && cd cordova && cordova build android",
-    "android:run": "npm run build && adb reverse tcp:3000 tcp:3000 && cd cordova && cordova run android --device"
+    "android:run": "npm run build && cd cordova && cordova run android --device",
+    "android:run:local": "npm run build:local && adb reverse tcp:3000 tcp:3000 && cd cordova && cordova run android --device"
   },
   "browserslist": [
     "IOS >= 15",
