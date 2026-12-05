@@ -1,0 +1,46 @@
+# Produção (EC2): Nginx (HTTPS, certificado do certbot da EC2) -> API. Banco = RDS, fotos = S3.
+# Uso (dentro de backend/): cp .env.example .env && (edite) && docker compose up -d --build
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  api:
+    build: .
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PORT: 3000
+      DB_HOST: ${DB_HOST:?defina DB_HOST no .env}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:?defina DB_USER no .env}
+      DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      DB_NAME: ${DB_NAME:-postgres}
+      DATABASE_SSL: "true"
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-30d}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:?defina S3_BUCKET no .env}
+      # Vazios = usa a IAM role da EC2 (recomendado)
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost,http://localhost}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-30}
+      MAX_IMAGE_BYTES: ${MAX_IMAGE_BYTES:-8388608}
+    expose: ["3000"]
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: notas-nginx  # nome fixo: usado no deploy-hook do certbot
+    restart: unless-stopped
+    logging: *logging
+    depends_on: [api]
+    environment:
+      DOMAIN: ${DOMAIN:?defina DOMAIN no .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/40-ssl-check.sh:/docker-entrypoint.d/40-ssl-check.sh:ro
+      # Certificado e webroot do certbot instalado na própria EC2
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro

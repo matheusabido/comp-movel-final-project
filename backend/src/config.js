@@ -1,8 +1,18 @@
 const env = process.env;
 
+// Monta a URL do Postgres a partir das partes (usuário e senha codificados: caracteres especiais funcionam).
+function buildDatabaseUrl() {
+  const user = encodeURIComponent(env.DB_USER || 'notas');
+  const password = encodeURIComponent(env.DB_PASSWORD || 'notas');
+  const host = env.DB_HOST || 'localhost';
+  const port = env.DB_PORT || '5432';
+  const name = encodeURIComponent(env.DB_NAME || 'notas');
+  return `postgres://${user}:${password}@${host}:${port}/${name}`;
+}
+
 export const config = {
   port: Number(env.PORT || 3000),
-  databaseUrl: env.DATABASE_URL || 'postgres://notas:notas@localhost:5432/notas',
+  databaseUrl: buildDatabaseUrl(),
   databaseSsl: env.DATABASE_SSL === 'true', // RDS: DATABASE_SSL=true
   jwtSecret: env.JWT_SECRET || 'dev-secret-troque-em-producao',
   jwtExpiresIn: env.JWT_EXPIRES_IN || '30d',

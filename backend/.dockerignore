@@ -1,2 +1,5 @@
 node_modules
 test
+.env
+nginx
+docker-compose.yml

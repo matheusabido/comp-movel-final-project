@@ -31,7 +31,11 @@ services:
       s3: { condition: service_started }
     environment:
       PORT: 3000
-      DATABASE_URL: postgres://notas:notas@db:5432/notas
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: notas
+      DB_PASSWORD: notas
+      DB_NAME: notas
       JWT_SECRET: ${JWT_SECRET:-dev-secret-troque-em-producao}
       S3_ENDPOINT: http://s3:9000
       S3_REGION: us-east-1
