@@ -35,7 +35,12 @@ export default {
       colors: { primary: '#d9822b' },
       darkMode: false,
       routes,
-      touch: { tapHold: true },
+      touch: {
+        tapHold: true,
+        // Padrão do F7 sem o seletor `button`: os <button> próprios do app não têm position: relative,
+        // então a onda do ripple (absoluta) aparecia no canto da tela. Eles usam feedback via CSS (:active).
+        touchRippleElements: '.ripple, .link, .item-link, .list label.item-content, .list-button, .links-list a, .button, .input-clear-button, .dialog-button, .tab-link, .item-radio, .item-checkbox, .actions-button, .searchbar-disable-button, .fab a, .checkbox, .radio, .data-table .sortable-cell:not(.input-cell), .notification-close-button, .stepper-button, .stepper-button-minus, .stepper-button-plus, .list.accordion-list .accordion-item-toggle',
+      },
       view: { iosDynamicNavbar: false, mdSwipeBack: true },
       toast: { closeTimeout: 2200 },
       // Links dentro das notas não são rotas do app (o editor trata o toque).

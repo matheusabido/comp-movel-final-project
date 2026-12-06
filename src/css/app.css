@@ -364,6 +364,10 @@ html.no-safe-areas, html.no-safe-areas * {
 .note-icons .pending { color: var(--accent); }
 
 /* ===================== Feedbacks ===================== */
+/* Toque nos <button> próprios do app (sem ripple do F7): leve esmaecimento no próprio botão.
+   :where() zera a especificidade, então os :active específicos (primary-btn, icon-btn...) continuam valendo. */
+:where(button:not(.button)) { -webkit-tap-highlight-color: transparent; transition: opacity .12s, background-color .15s, transform .1s; }
+:where(button:not(.button):not(:disabled)):active { opacity: .7; }
 .app-toast.toast-bottom { bottom: calc(74px + var(--f7-safe-area-bottom)); }
 .app-toast.toast { pointer-events: none; --f7-toast-bg-color: #2B2A30; --f7-toast-text-color: #fff; border-radius: 14px; }
 .app-toast .toast-content {
