@@ -4,7 +4,7 @@ import 'quill/dist/quill.snow.css';
 import { f7 } from 'framework7-vue';
 import { isUuid, escapeHtml } from '../util.js';
 import { prompt, alert, openExternal, normalizeUrl } from '../platform.js';
-import { installPendingFormats } from './pending-formats.js';
+import { installPendingFormats, MARK } from './pending-formats.js';
 import { resolveAttachment } from '../actions.js';
 
 const Delta = Quill.import('delta');
@@ -19,6 +19,14 @@ Quill.register(Font, true);
 export const TEXT_COLORS = [false, '#1f1e24', '#6b6875', '#d64545', '#e0892b', '#c9a227', '#3f9b5f', '#3b74c9', '#8a5cc9', '#c2547a'];
 const ColorStyle = Quill.import('attributors/style/color');
 ColorStyle.whitelist = TEXT_COLORS.filter(Boolean);
+// O navegador devolve style.color como "rgb(214, 69, 69)", e o Quill confere a whitelist (hex) antes de
+// converter: toda cor era descartada ao carregar/colar a nota. Converte para hex antes de conferir.
+ColorStyle.value = function value(node) {
+  let color = (node.style.color || '').trim().toLowerCase();
+  const rgb = color.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/);
+  if (rgb) color = `#${rgb.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+  return this.canAdd(node, color) ? color : '';
+};
 Quill.register(ColorStyle, true);
 
 /* ---- Imagens: <img src="att:UUID" data-att-id="UUID">, conteúdo vem do SQLite/servidor ---- */
@@ -77,6 +85,9 @@ export function createEditor(el, { readOnly = false, onImage, onFiles, placehold
   // Teclados Android (sugestão de palavras) mantêm o texto em "composição" sem avisar o Quill,
   // que continuaria mostrando o placeholder por cima. Esconde o placeholder enquanto houver texto/composição.
   const root = quill.root;
+  // O Framework7 marca com .active-state o elemento tocado (span, a...): dentro do editor isso mexeria
+  // nas tags do texto (até no meio de uma palavra em composição) e iria parar no conteúdo.
+  root.classList.add('no-active-state');
   const syncTyping = () => root.classList.toggle('has-input', root.textContent.length > 0 || root.querySelector('img') !== null);
   root.addEventListener('compositionstart', () => root.classList.add('composing'));
   root.addEventListener('compositionend', () => { root.classList.remove('composing'); syncTyping(); });
@@ -149,6 +160,9 @@ export function getEditorHtml(quill) {
     img.removeAttribute('alt');
   });
   clone.querySelectorAll('.ql-ui').forEach((n) => n.remove());
+  // Marcador de formatação no cursor (pending-formats.js) nunca vai para o conteúdo salvo.
+  const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (n.data.includes(MARK)) n.data = n.data.split(MARK).join('');
   return clone.innerHTML === '<p><br></p>' ? '' : clone.innerHTML;
 }
 

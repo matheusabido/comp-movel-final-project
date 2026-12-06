@@ -12,13 +12,13 @@ const OPTIONS = {
     li: ['data-list'],
     img: ['src', 'data-att-id', 'alt'],
     pre: ['spellcheck'],
-    span: ['style'],
-    '*': ['class'],
+    // A cor vai na tag mais externa do trecho: <span> ou, com negrito/itálico/etc., <strong>, <em>...
+    '*': ['class', 'style'],
   },
   allowedClasses: {
     '*': ['ql-font-*', 'ql-align-*', 'ql-indent-*', 'ql-size-*', 'ql-syntax', 'ql-code-block', 'ql-ui'],
   },
-  allowedStyles: { span: { color: COLOR_RE, 'background-color': COLOR_RE } },
+  allowedStyles: { '*': { color: COLOR_RE, 'background-color': COLOR_RE } },
   allowedSchemes: ['http', 'https', 'mailto', 'tel'],
   allowedSchemesByTag: { img: ['att'] },
   allowProtocolRelative: false,
