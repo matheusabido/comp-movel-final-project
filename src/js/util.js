@@ -11,6 +11,17 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 export const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
 export const nowIso = () => new Date().toISOString();
 
+/**
+ * Base64 puro a partir de base64 ou de data URL ("data:image/jpeg;base64,...").
+ * O cordova-plugin-camera 8 devolve data URL; o app guarda e envia só o base64.
+ * Retorna { base64, mime } (mime null se não vier na data URL).
+ */
+export function parseBase64(value) {
+  const s = String(value || '').trim();
+  const m = s.match(/^data:([^;,]+)?(?:;[^,]*)?;base64,/i);
+  return m ? { base64: s.slice(m[0].length), mime: m[1] ? m[1].toLowerCase() : null } : { base64: s, mime: null };
+}
+
 // Escapa texto para os poucos lugares onde o Framework7 espera HTML (ex.: toast).
 export function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

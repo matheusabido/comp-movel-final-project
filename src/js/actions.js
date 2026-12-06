@@ -4,7 +4,7 @@ import { api, ApiError, NetworkError } from './api.js';
 import { store, dataChanged } from './store.js';
 import { enqueue, refreshPending, scheduleSync } from './sync.js';
 import { sanitizeNoteHtml, htmlToText, attachmentIds } from './html.js';
-import { uuid } from './util.js';
+import { uuid, parseBase64 } from './util.js';
 
 export const isEmptyNote = (n) => !n.title.trim() && !n.content_text && !attachmentIds(n.content_html).length;
 
@@ -100,7 +100,7 @@ export async function removeFriend(userId) {
 /* ---------- Imagens ---------- */
 export async function addImage(noteId, { base64, mime }) {
   const id = uuid();
-  await attachments.add({ id, noteId, mime, base64, uploaded: 0 });
+  await attachments.add({ id, noteId, mime, base64: parseBase64(base64).base64, uploaded: 0 });
   await enqueue('attachment.upload', id, { note_id: noteId });
   return id;
 }
@@ -118,7 +118,7 @@ export function resolveAttachment(id, noteId) {
   if (inflight.has(id)) return inflight.get(id);
   const p = (async () => {
     const local = await attachments.get(id);
-    if (local) return `data:${local.mime_type};base64,${local.data_base64}`;
+    if (local) return `data:${local.mime_type};base64,${parseBase64(local.data_base64).base64}`;
     if (!store.online) return null;
     try {
       const blob = await api.downloadAttachment(id);

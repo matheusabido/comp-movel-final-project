@@ -4,7 +4,7 @@
 //   cordova-plugin-dialogs
 //   cordova-plugin-camera
 import { f7 } from 'framework7-vue';
-import { escapeHtml } from './util.js';
+import { escapeHtml, parseBase64 } from './util.js';
 
 export const isCordova = () => typeof window.cordova !== 'undefined';
 
@@ -103,7 +103,10 @@ export function takePicture(source = 'camera') {
   if (isCordova() && navigator.camera) {
     return new Promise((resolve, reject) => {
       navigator.camera.getPicture(
-        (base64) => resolve({ base64, mime: 'image/jpeg' }),
+        (result) => {
+          const { base64, mime } = parseBase64(result);
+          resolve({ base64, mime: mime && /^image\/(jpeg|png)$/.test(mime) ? mime : 'image/jpeg' });
+        },
         (err) => (/cancel|no image/i.test(String(err)) ? resolve(null) : reject(new Error(String(err)))),
         {
           quality: 75,

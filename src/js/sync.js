@@ -5,7 +5,7 @@ import { api, ApiError, NetworkError } from './api.js';
 import { notes, friends, attachments, queue, meta } from './db/repo.js';
 import { store, dataChanged } from './store.js';
 import { isOnline } from './platform.js';
-import { debounce } from './util.js';
+import { debounce, parseBase64 } from './util.js';
 
 const MAX_ATTEMPTS = 8;
 let running = null;
@@ -48,7 +48,7 @@ async function handle(item) {
     case 'attachment.upload': {
       const a = await attachments.get(item.entity_id);
       if (!a || a.uploaded) return;
-      await api.uploadAttachment(a.id, a.note_id, base64ToBytes(a.data_base64), a.mime_type);
+      await api.uploadAttachment(a.id, a.note_id, base64ToBytes(parseBase64(a.data_base64).base64), a.mime_type);
       await attachments.markUploaded(a.id);
       return;
     }
