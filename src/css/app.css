@@ -80,7 +80,7 @@ button { font-family: inherit; }
   box-shadow: 0 6px 18px rgba(217, 130, 43, .35); cursor: pointer;
 }
 .primary-btn:disabled { opacity: .6; }
-.primary-btn:active { transform: scale(.99); }
+.primary-btn:active, .primary-btn.active-state { transform: scale(.99); }
 .primary-btn.compact { width: auto; height: 42px; padding: 0 18px; font-size: 15px; margin-top: 12px; }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
 
@@ -235,7 +235,7 @@ button { font-family: inherit; }
   display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--ink); font-size: 15px; font-weight: 500;
   padding: 10px 12px; border-radius: 12px; cursor: pointer;
 }
-.ghost-btn:active { background: rgba(31,30,36,.06); }
+.ghost-btn:active, .ghost-btn.active-state { background: rgba(31,30,36,.06); }
 .ghost-btn:disabled { opacity: .45; }
 .ghost-btn.danger { color: var(--danger); }
 .ghost-btn .material-icons { font-size: 21px; }
@@ -253,7 +253,7 @@ button { font-family: inherit; }
 }
 .small-btn .material-icons { font-size: 18px; }
 .icon-btn { border: 0; background: none; color: var(--muted); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; }
-.icon-btn:active { background: rgba(31,30,36,.06); }
+.icon-btn:active, .icon-btn.active-state { background: rgba(31,30,36,.06); }
 .chip-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: 13.5px; font-weight: 600; flex: 0 0 auto; }
 .chip-ok .material-icons { font-size: 18px; }
 
@@ -365,9 +365,9 @@ html.no-safe-areas, html.no-safe-areas * {
 
 /* ===================== Feedbacks ===================== */
 /* Toque nos <button> próprios do app (sem ripple do F7): leve esmaecimento no próprio botão.
-   :where() zera a especificidade, então os :active específicos (primary-btn, icon-btn...) continuam valendo. */
+   O F7 marca o toque com .active-state (no WebView o :active nem sempre dispara). :where() zera a especificidade, então os estados específicos (primary-btn, icon-btn...) continuam valendo. */
 :where(button:not(.button)) { -webkit-tap-highlight-color: transparent; transition: opacity .12s, background-color .15s, transform .1s; }
-:where(button:not(.button):not(:disabled)):active { opacity: .7; }
+:where(button:not(.button):not(:disabled)):is(:active, .active-state) { opacity: .7; }
 .app-toast.toast-bottom { bottom: calc(74px + var(--f7-safe-area-bottom)); }
 .app-toast.toast { pointer-events: none; --f7-toast-bg-color: #2B2A30; --f7-toast-text-color: #fff; border-radius: 14px; }
 .app-toast .toast-content {
@@ -405,7 +405,7 @@ html.no-safe-areas, html.no-safe-areas * {
   width: 100%; height: 48px; border-radius: 14px; border: 1.5px solid #EBCACA; background: #fff; color: var(--danger);
   font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
-.logout-btn:active { background: #FBEDED; }
+.logout-btn:active, .logout-btn.active-state { background: #FBEDED; }
 .logout-btn .material-icons { font-size: 20px; }
 .danger-zone { margin-top: 18px; }
 .page[data-name="profile"] .notes-grid { padding-bottom: 24px; }
@@ -419,7 +419,7 @@ html.no-safe-areas, html.no-safe-areas * {
 .about-btn span { flex: 1; font-size: 15px; font-weight: 600; }
 .about-btn small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 1px; }
 .about-btn .chevron { color: #B4AEA2; }
-.about-btn:active { background: #FAF7F2; }
+.about-btn:active, .about-btn.active-state { background: #FAF7F2; }
 .about-popup .page { --f7-page-bg-color: var(--paper); }
 .about-body { padding: 8px 16px 40px; }
 .about-hero { display: flex; align-items: center; gap: 14px; padding: 6px 4px 16px; }
@@ -471,5 +471,5 @@ html.no-safe-areas, html.no-safe-areas * {
 .sync-card .card-action .chevron { color: #B4AEA2; }
 .sync-card .card-action.danger, .sync-card .card-action.danger > .material-icons:first-child { color: var(--danger); }
 .sync-card .card-action:disabled { opacity: .45; }
-.sync-card .card-action:active:not(:disabled) { background: #FAF7F2; }
+.sync-card .card-action:active:not(:disabled), .sync-card .card-action.active-state:not(:disabled) { background: #FAF7F2; }
 .sync-card { padding-bottom: 2px; }
